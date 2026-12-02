@@ -122,12 +122,26 @@
                                 <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Jarak pulang dari kantor</dt><dd class="mt-1 text-sm font-medium text-slate-800">{{ $item->check_out_distance_meters !== null ? number_format((float) $item->check_out_distance_meters, 1).' m' : 'Tidak tersedia' }}</dd></div>
                                 <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Koordinat pulang</dt><dd class="mt-1 break-all text-sm font-medium text-slate-800">{{ $item->check_out_latitude !== null && $item->check_out_longitude !== null ? number_format((float) $item->check_out_latitude, 7, '.', '').', '.number_format((float) $item->check_out_longitude, 7, '.', '') : 'Tidak tersedia' }}</dd></div>
                             </dl>
-                            @if ($item->check_in_photo_path || $item->check_out_photo_path)
-                                <div><h4 class="font-display font-bold text-slate-900">Foto absensi</h4><div class="mt-3 grid gap-4 sm:grid-cols-2">
-                                    @if ($item->check_in_photo_path)<figure><figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto masuk</figcaption><img src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-in']) }}" alt="Foto absensi masuk {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover"></figure>@endif
-                                    @if ($item->check_out_photo_path)<figure><figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto pulang</figcaption><img src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-out']) }}" alt="Foto absensi pulang {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover"></figure>@endif
-                                </div></div>
-                            @endif
+                            <div><h4 class="font-display font-bold text-slate-900">Foto absensi</h4><div class="mt-3 grid gap-4 sm:grid-cols-2">
+                                <figure>
+                                    <figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto masuk</figcaption>
+                                    @if ($item->check_in_photo_path)
+                                        <img data-attendance-photo src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-in']) }}" alt="Foto absensi masuk {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover">
+                                        <p data-photo-load-error hidden class="mt-2 text-sm text-rose-600">Foto masuk tidak dapat dimuat.</p>
+                                    @else
+                                        <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Foto tidak tersimpan untuk catatan ini.</p>
+                                    @endif
+                                </figure>
+                                <figure>
+                                    <figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto pulang</figcaption>
+                                    @if ($item->check_out_photo_path)
+                                        <img data-attendance-photo src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-out']) }}" alt="Foto absensi pulang {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover">
+                                        <p data-photo-load-error hidden class="mt-2 text-sm text-rose-600">Foto pulang tidak dapat dimuat.</p>
+                                    @else
+                                        <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Foto tidak tersimpan untuk catatan ini.</p>
+                                    @endif
+                                </figure>
+                            </div></div>
                         </div>
                     </dialog>
                 @endforeach
@@ -142,12 +156,22 @@
     setInterval(() => { if (clock) clock.textContent = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date()); }, 1000);
     document.querySelectorAll('[data-open-attendance-detail]').forEach((button) => {
         const dialog = document.getElementById(`attendance-detail-${button.dataset.openAttendanceDetail}`);
-        button.addEventListener('click', () => dialog?.showModal());
+        button.addEventListener('click', () => {
+            dialog?.showModal();
+            dialog?.querySelectorAll('[data-attendance-photo]').forEach((photo) => { photo.loading = 'eager'; });
+        });
     });
     document.querySelectorAll('[id^="attendance-detail-"]').forEach((dialog) => {
         dialog.querySelector('[data-close-attendance-detail]')?.addEventListener('click', () => dialog.close());
         dialog.addEventListener('click', (event) => {
             if (event.target === dialog) dialog.close();
+        });
+        dialog.querySelectorAll('[data-attendance-photo]').forEach((photo) => {
+            photo.addEventListener('error', () => {
+                photo.classList.add('hidden');
+                photo.nextElementSibling?.removeAttribute('hidden');
+                window.showAppToast('Foto absensi tidak dapat dimuat. Periksa penyimpanan foto atau coba muat ulang halaman.', 'error');
+            }, { once: true });
         });
     });
         const attendanceSubmissions = new Set();
