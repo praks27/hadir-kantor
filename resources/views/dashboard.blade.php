@@ -126,7 +126,7 @@
                                 <figure>
                                     <figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto masuk</figcaption>
                                     @if ($item->check_in_photo_path)
-                                        <img data-attendance-photo src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-in']) }}" alt="Foto absensi masuk {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover">
+                                        <img data-attendance-photo src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-in'], absolute: false) }}" alt="Foto absensi masuk {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover">
                                         <p data-photo-load-error hidden class="mt-2 text-sm text-rose-600">Foto masuk tidak dapat dimuat.</p>
                                     @else
                                         <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Foto tidak tersimpan untuk catatan ini.</p>
@@ -135,7 +135,7 @@
                                 <figure>
                                     <figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto pulang</figcaption>
                                     @if ($item->check_out_photo_path)
-                                        <img data-attendance-photo src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-out']) }}" alt="Foto absensi pulang {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover">
+                                        <img data-attendance-photo src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-out'], absolute: false) }}" alt="Foto absensi pulang {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover">
                                         <p data-photo-load-error hidden class="mt-2 text-sm text-rose-600">Foto pulang tidak dapat dimuat.</p>
                                     @else
                                         <p class="rounded-xl bg-slate-50 p-4 text-sm text-slate-500">Foto tidak tersimpan untuk catatan ini.</p>
