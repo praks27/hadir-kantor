@@ -86,7 +86,51 @@
             @if ($history->isEmpty())
                 <div class="mt-6 rounded-2xl bg-slate-50 px-5 py-10 text-center text-sm text-slate-500">Belum ada riwayat kehadiran.</div>
             @else
-                <div class="mt-6 overflow-x-auto"><table class="w-full min-w-[680px] text-left text-sm"><thead class="text-xs uppercase tracking-wider text-slate-400"><tr><th class="pb-3 font-semibold">Tanggal</th><th class="pb-3 font-semibold">Kantor</th><th class="pb-3 font-semibold">Masuk</th><th class="pb-3 font-semibold">Pulang</th><th class="pb-3 font-semibold">Status</th></tr></thead><tbody class="divide-y divide-slate-100">@foreach ($history as $item)<tr><td class="py-4 font-semibold text-slate-700">{{ $item->attendance_date->translatedFormat('d M Y') }}</td><td class="py-4 text-slate-600">{{ $item->office?->name ?? 'Kantor tidak tersedia' }}</td><td class="py-4 text-slate-600">{{ $item->check_in?->format('H:i') ?? '--:--' }}</td><td class="py-4 text-slate-600">{{ $item->check_out?->format('H:i') ?? 'Belum pulang' }}</td><td class="py-4"><span class="rounded-full px-3 py-1 text-xs font-semibold {{ $item->status === 'Terlambat' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-800' }}">{{ $item->status }}</span></td></tr>@endforeach</tbody></table></div>
+                <div class="mt-6 overflow-x-auto">
+                    <table class="w-full min-w-[760px] text-left text-sm">
+                        <thead class="text-xs uppercase tracking-wider text-slate-400"><tr><th class="pb-3 font-semibold">Tanggal</th><th class="pb-3 font-semibold">Kantor</th><th class="pb-3 font-semibold">Masuk</th><th class="pb-3 font-semibold">Pulang</th><th class="pb-3 font-semibold">Status</th><th class="pb-3 font-semibold">Detail</th></tr></thead>
+                        <tbody class="divide-y divide-slate-100">
+                            @foreach ($history as $item)
+                                <tr>
+                                    <td class="py-4 font-semibold text-slate-700">{{ $item->attendance_date->translatedFormat('d M Y') }}</td>
+                                    <td class="py-4 text-slate-600">{{ $item->office?->name ?? 'Kantor tidak tersedia' }}</td>
+                                    <td class="py-4 text-slate-600">{{ $item->check_in?->format('H:i') ?? '--:--' }}</td>
+                                    <td class="py-4 text-slate-600">{{ $item->check_out?->format('H:i') ?? 'Belum pulang' }}</td>
+                                    <td class="py-4"><span class="rounded-full px-3 py-1 text-xs font-semibold {{ $item->status === 'Terlambat' ? 'bg-amber-50 text-amber-700' : 'bg-emerald-50 text-emerald-800' }}">{{ $item->status }}</span></td>
+                                    <td class="py-4"><button type="button" data-open-attendance-detail="{{ $item->id }}" class="rounded-lg border border-sky-200 bg-sky-50 px-3 py-2 text-xs font-semibold text-sky-800 transition hover:bg-sky-100">Detail</button></td>
+                                </tr>
+                            @endforeach
+                        </tbody>
+                    </table>
+                </div>
+
+                @foreach ($history as $item)
+                    <dialog id="attendance-detail-{{ $item->id }}" class="employee-user-dialog m-auto max-h-[90vh] w-[calc(100%-2rem)] max-w-2xl overflow-y-auto rounded-3xl p-0 shadow-2xl backdrop:bg-slate-950/60">
+                        <div class="flex items-start justify-between gap-4 border-b border-slate-100 p-5 sm:p-6">
+                            <div><p class="text-sm font-semibold text-sky-800">Detail absensi</p><h3 class="mt-1 font-display text-xl font-bold text-slate-900">{{ $item->attendance_date->translatedFormat('l, d F Y') }}</h3></div>
+                            <button type="button" data-close-attendance-detail class="rounded-xl border border-slate-200 px-3 py-2 text-sm font-semibold text-slate-600 transition hover:bg-slate-50">Tutup</button>
+                        </div>
+                        <div class="space-y-6 p-5 sm:p-6">
+                            <dl class="grid gap-x-6 gap-y-4 sm:grid-cols-2">
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Status</dt><dd class="mt-1 text-sm font-semibold {{ $item->status === 'Terlambat' ? 'text-amber-700' : 'text-sky-800' }}">{{ $item->status }}</dd></div>
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kantor masuk</dt><dd class="mt-1 text-sm font-medium text-slate-800">{{ $item->office?->name ?? 'Tidak tersedia' }}</dd></div>
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Waktu masuk</dt><dd class="mt-1 text-sm font-medium text-slate-800">{{ $item->check_in?->format('d M Y, H:i:s') ?? 'Belum tercatat' }}</dd></div>
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Jarak masuk dari kantor</dt><dd class="mt-1 text-sm font-medium text-slate-800">{{ $item->distance_meters !== null ? number_format((float) $item->distance_meters, 1).' m' : 'Tidak tersedia' }}</dd></div>
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Koordinat masuk</dt><dd class="mt-1 break-all text-sm font-medium text-slate-800">{{ $item->latitude !== null && $item->longitude !== null ? number_format((float) $item->latitude, 7, '.', '').', '.number_format((float) $item->longitude, 7, '.', '') : 'Tidak tersedia' }}</dd></div>
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Kantor pulang</dt><dd class="mt-1 text-sm font-medium text-slate-800">{{ $item->checkOutOffice?->name ?? 'Belum tercatat' }}</dd></div>
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Waktu pulang</dt><dd class="mt-1 text-sm font-medium text-slate-800">{{ $item->check_out?->format('d M Y, H:i:s') ?? 'Belum tercatat' }}</dd></div>
+                                <div><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Jarak pulang dari kantor</dt><dd class="mt-1 text-sm font-medium text-slate-800">{{ $item->check_out_distance_meters !== null ? number_format((float) $item->check_out_distance_meters, 1).' m' : 'Tidak tersedia' }}</dd></div>
+                                <div class="sm:col-span-2"><dt class="text-xs font-semibold uppercase tracking-wide text-slate-500">Koordinat pulang</dt><dd class="mt-1 break-all text-sm font-medium text-slate-800">{{ $item->check_out_latitude !== null && $item->check_out_longitude !== null ? number_format((float) $item->check_out_latitude, 7, '.', '').', '.number_format((float) $item->check_out_longitude, 7, '.', '') : 'Tidak tersedia' }}</dd></div>
+                            </dl>
+                            @if ($item->check_in_photo_path || $item->check_out_photo_path)
+                                <div><h4 class="font-display font-bold text-slate-900">Foto absensi</h4><div class="mt-3 grid gap-4 sm:grid-cols-2">
+                                    @if ($item->check_in_photo_path)<figure><figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto masuk</figcaption><img src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-in']) }}" alt="Foto absensi masuk {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover"></figure>@endif
+                                    @if ($item->check_out_photo_path)<figure><figcaption class="mb-2 text-xs font-semibold text-slate-500">Foto pulang</figcaption><img src="{{ route('attendance.photo', ['attendance' => $item->id, 'type' => 'check-out']) }}" alt="Foto absensi pulang {{ $item->attendance_date->format('d-m-Y') }}" loading="lazy" class="aspect-video w-full rounded-xl border border-slate-200 object-cover"></figure>@endif
+                                </div></div>
+                            @endif
+                        </div>
+                    </dialog>
+                @endforeach
             @endif
         </section>
         @endif
@@ -96,6 +140,16 @@
 <script>
     const clock = document.getElementById('clock');
     setInterval(() => { if (clock) clock.textContent = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: false }).format(new Date()); }, 1000);
+    document.querySelectorAll('[data-open-attendance-detail]').forEach((button) => {
+        const dialog = document.getElementById(`attendance-detail-${button.dataset.openAttendanceDetail}`);
+        button.addEventListener('click', () => dialog?.showModal());
+    });
+    document.querySelectorAll('[id^="attendance-detail-"]').forEach((dialog) => {
+        dialog.querySelector('[data-close-attendance-detail]')?.addEventListener('click', () => dialog.close());
+        dialog.addEventListener('click', (event) => {
+            if (event.target === dialog) dialog.close();
+        });
+    });
         const attendanceSubmissions = new Set();
         const cameraDialog = document.getElementById('attendance-camera-dialog');
         const cameraVideo = document.getElementById('attendance-camera-video');

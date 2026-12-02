@@ -37,6 +37,8 @@ Route::middleware('auth')->group(function () {
     Route::middleware(['employee-actions', 'menu-access:attendance'])->group(function () {
         Route::post('/absensi/masuk', [AttendanceController::class, 'checkIn'])->name('attendance.check-in');
         Route::post('/absensi/pulang', [AttendanceController::class, 'checkOut'])->name('attendance.check-out');
+        Route::get('/absensi/{attendance}/foto/{type}', [AttendanceController::class, 'photo'])
+            ->whereIn('type', ['check-in', 'check-out'])->name('attendance.photo');
     });
     Route::get('/perizinan/{leaveRequest}/lampiran', [LeaveRequestController::class, 'downloadAttachment'])->name('leaves.attachment');
     Route::prefix('admin/perizinan')->name('admin.leaves.')->middleware(['approver', 'menu-access:approvals'])->group(function () {

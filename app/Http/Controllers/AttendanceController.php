@@ -11,6 +11,23 @@ use Illuminate\Support\Facades\Storage;
 
 class AttendanceController extends Controller
 {
+    public function photo(Attendance $attendance, string $type)
+    {
+        abort_unless((int) $attendance->user_id === (int) Auth::id(), 403);
+
+        $path = match ($type) {
+            'check-in' => $attendance->check_in_photo_path,
+            'check-out' => $attendance->check_out_photo_path,
+            default => null,
+        };
+
+        abort_unless($path && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, null, [
+            'Cache-Control' => 'private, no-store',
+        ], 'inline');
+    }
+
     public function checkIn(Request $request): RedirectResponse
     {
         $data = $this->validateAttendance($request);

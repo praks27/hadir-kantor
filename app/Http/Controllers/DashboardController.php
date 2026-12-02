@@ -21,7 +21,7 @@ class DashboardController extends Controller
         $canViewReports = $user->canAccessMenu('report_overview');
         $today = now()->toDateString();
         $attendance = $canViewAttendance ? Attendance::with('office')->where('user_id', Auth::id())->where('attendance_date', $today)->first() : null;
-        $history = $canViewAttendance ? Attendance::with('office')->where('user_id', Auth::id())->latest('attendance_date')->limit(7)->get() : collect();
+        $history = $canViewAttendance ? Attendance::with(['office', 'checkOutOffice'])->where('user_id', Auth::id())->latest('attendance_date')->limit(7)->get() : collect();
         $offices = $canViewAttendance ? OfficeSetting::query()->orderBy('name')->get() : collect();
         $office = $attendance?->office;
         $pendingLeaveCount = $canViewApprovals
